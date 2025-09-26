@@ -3,7 +3,11 @@ import './App.css'
 
 function Square({ value, onSquareClick }){
 
-  return <button className='square' onClick={onSquareClick} >{value}</button>
+  return (
+  <button className='square' onClick={onSquareClick} >
+    {value}
+  </button>
+  )
 
   
 
@@ -12,10 +16,18 @@ function Square({ value, onSquareClick }){
 
 }
 
-function App() {
+function Board({ xIsNext, square, onPlay }) {
   
-  const [xIsNext,setxIsNext] = useState(true);
-  const [square,setsquare] = useState(Array(9).fill(null))
+  function handleClick(i){
+    if (square[i] || calculateWinner(square)) {return;}
+
+
+    const nextSquares = square.slice()
+
+
+    xIsNext? nextSquares[i] = 'X': nextSquares[i]='O';
+    onPlay(nextSquares)
+  }
 
   let count = 0;
 
@@ -34,19 +46,8 @@ function App() {
    else {
     status = 'Next play: '+(xIsNext? 'X':'O')
   }
+
   
-  
-  function handleClick(i){
-    if (square[i] || calculateWinner(square)) {return;}
-
-
-    const nextSquares = square.slice()
-
-
-    xIsNext? nextSquares[i] = 'X': nextSquares[i]='O';
-    setxIsNext(!xIsNext)
-    setsquare(nextSquares)
-  }
 
 
 
@@ -76,6 +77,61 @@ function App() {
   )
 }
 
+
+function Game(){
+  
+  const [xIsNext,setxIsNext] = useState(true);
+  const [history,setHistory] = useState([Array(9).fill(null)])
+  const [currentMove,setCurrentMove] = useState(0);
+  const currentSquare = history[currentMove];
+
+  function handlePlay(nextSquares){
+    
+    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+    setHistory(nextHistory);
+    setCurrentMove(nextHistory.length - 1);
+    setxIsNext(!xIsNext)
+    
+  }
+
+  function jumpTo(nextMove){
+    setCurrentMove(nextMove)
+    setxIsNext(nextMove % 2 === 0)
+  }
+
+   const moves = history.map((squares, move) => {
+    let description;
+    if (move > 0) {
+      description = 'Go to move #' + move;
+    } else {
+      description = 'Go to game start';
+    }
+    return (
+      <ul>
+        <li key={move}>
+          <button onClick={() => jumpTo(move)}>{description}</button>
+        </li>
+      </ul>
+    );
+  });
+
+  
+  return(
+    <>
+      <div className="game">
+        <div className="game-board">
+          <Board xIsNext={xIsNext} square={currentSquare} onPlay={handlePlay}/>
+        </div>
+
+        <div className="game-info">
+          {moves}
+        </div>
+
+      </div>
+    </>
+  )
+}
+
 function calculateWinner(squares) {
   const lines = [
     [0, 1, 2],
@@ -96,4 +152,4 @@ function calculateWinner(squares) {
   return null;
 }
 
-export default App
+export default Game;
