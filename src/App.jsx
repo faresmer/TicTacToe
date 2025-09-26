@@ -77,6 +77,11 @@ function Board({ xIsNext, square, onPlay }) {
   )
 }
 
+const colorWinner = (a,b,c,color) => {
+      document.getElementById(a).style.backgroundColor = color
+      document.getElementById(b).style.backgroundColor = color
+      document.getElementById(c).style.backgroundColor = color
+}
 
 function Game(){
   
@@ -111,6 +116,9 @@ function Game(){
         <li key={move}>
           <button onClick={() => {
             jumpTo(move);
+            colorWinner(0,1,2,"aliceblue");
+            colorWinner(3,4,5,"aliceblue");
+            colorWinner(8,6,7,"aliceblue");
             
 
           }}>{description}</button>
@@ -151,9 +159,7 @@ function calculateWinner(squares) {
     const [a, b, c] = lines[i];
     if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
 
-      document.getElementById(a).style.backgroundColor = 'green'
-      document.getElementById(b).style.backgroundColor = 'green'
-      document.getElementById(c).style.backgroundColor = 'green'
+      colorWinner(a,b,c,"green");
 
       return squares[a];
     }
